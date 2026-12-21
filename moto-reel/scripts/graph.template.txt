@@ -1,0 +1,15 @@
+[0:v]setpts=PTS*1.0732,fps=30,scale=1920:1080:flags=lanczos,setsar=1,trim=end_frame=132,setpts=PTS-STARTPTS[s1];
+[1:v]fps=30,crop=720:405:0:315,scale=1920:1080:flags=lanczos,setsar=1,split=4[la][lb][lc][ld];
+[la]trim=start_frame=3:end_frame=159,setpts=PTS-STARTPTS[a];
+[lb]trim=start_frame=213:end_frame=226,setpts=PTS-STARTPTS[b];
+[lc]trim=start_frame=303:end_frame=314,setpts=PTS-STARTPTS[c];
+[ld]trim=start_frame=393:end_frame=406,setpts=PTS-STARTPTS[d];
+[2:v]fps=30,scale=1920:1080:flags=lanczos,setsar=1,trim=end_frame=247,setpts=PTS-STARTPTS[s3];
+[s1][a][b][c][d][s3]concat=n=6:v=1:a=0,format=yuv420p,eq=contrast=1.05:saturation=0.92,unsharp=5:5:0.45,
+drawtext=fontfile=${FONT}:fontsize=38:fontcolor=white:shadowcolor=black@0.35:shadowx=0:shadowy=2:x=(w-tw)/2:textfile=captions/t1a.txt:y=690:enable='between(n,0,131)',
+drawtext=fontfile=${FONT}:fontsize=38:fontcolor=white:shadowcolor=black@0.35:shadowx=0:shadowy=2:x=(w-tw)/2:textfile=captions/t1b.txt:y=740:enable='between(n,0,131)',
+drawtext=fontfile=${FONT}:fontsize=38:fontcolor=white:shadowcolor=black@0.35:shadowx=0:shadowy=2:x=(w-tw)/2:textfile=captions/t2a.txt:y=690:enable='eq(n,450)+eq(n,452)+between(n,454,479)+between(n,481,517)',
+drawtext=fontfile=${FONT}:fontsize=38:fontcolor=white:shadowcolor=black@0.35:shadowx=0:shadowy=2:x=(w-tw)/2:textfile=captions/t2b.txt:y=740:enable='eq(n,450)+eq(n,452)+between(n,454,479)',
+drawtext=fontfile=${FONT}:fontsize=38:fontcolor=white:shadowcolor=black@0.35:shadowx=0:shadowy=2:x=(w-tw)/2:textfile=captions/t2c.txt:y=740:enable='between(n,481,517)',
+tpad=stop=6:stop_mode=add:color=black,
+drawbox=c=black:t=fill:enable='between(n,87,90)+between(n,97,102)+between(n,109,114)+between(n,121,126)+between(n,532,535)+between(n,542,547)+between(n,554,559)+gte(n,566)'[v]

@@ -1,5 +1,7 @@
 > **Also in this repo:** [`earrings/`](earrings/README.md): a 4K 60 fps 9:16 lyric reel for Malcolm Todd's "Earrings".
 
+> **Also in this repo:** [`moto-reel/`](moto-reel/README.md): a 19 s 16:9 motorcycle reel recut from iPhone footage, with the rider's ankle covered.
+
 # ASHKE — motion-designed lyric video
 
 **Karan Aujla × Mxrci · Aujla SZN 1**: a lyric video built on the official music video, designed as an English country-house *Order of the Day*.
