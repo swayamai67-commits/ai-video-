@@ -122,8 +122,18 @@ export function tileMaps() {
   }, 1 / 4.8, 1 / 4.8);
 }
 export function waterNormal() {
-  const n = 512, a = fbm(n, n, 7, 13, 5, 81);
-  return normalTex(a, n, n, 7);
+  const n = 512, a = fbm(n, n, 7, 13, 5, 81), t = normalTex(a, n, n, 7);
+  t.colorSpace = THREE.NoColorSpace; return t;
+}
+// four different tiling noises in one texture: clouds use r and g, sparkle and foam use b and a
+export function noisePack() {
+  const n = 512, k = [fbm(n, n, 4, 5, 6, 201), fbm(n, n, 6, 6, 5, 211), fbm(n, n, 60, 60, 2, 221), fbm(n, n, 71, 67, 2, 231)];
+  const span = k.map((a) => { let lo = 9, hi = -9; for (const v of a) { lo = Math.min(lo, v); hi = Math.max(hi, v); } return [lo, hi - lo]; });
+  const d = new Uint8Array(n * n * 4);
+  for (let i = 0; i < n * n; i++) for (let j = 0; j < 4; j++) d[i * 4 + j] = Math.round(((k[j][i] - span[j][0]) / span[j][1]) * 255);
+  const t = new THREE.DataTexture(d, n, n);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true;
+  return t;
 }
 
 // ---------- geometry buffers ----------

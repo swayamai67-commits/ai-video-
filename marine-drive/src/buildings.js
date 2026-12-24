@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { BUILDINGS, SKYLINE, SKYLINE_BASE } from './layout.js';
 import { F, project, unproject, landward } from './path.js';
 import { Buf, rng } from './util.js';
+import { REFLECT } from './water.js';
 
 const CAM = [0, 60, 0];
 const C = (h) => new THREE.Color(h);
@@ -257,6 +258,16 @@ export function buildBuildings(M) {
   for (const [k, m] of [['wall', M.plaster], ['glass', M.glass], ['metal', M.roofMetal]]) {
     const mesh = new THREE.Mesh(B[k].geometry(), m);
     mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.name = 'buildings-' + k;
+    mesh.layers.enable(REFLECT);
+    if (k === 'glass') {                              // about half the windows are used, each with its own hours and shade
+      const q = mesh.geometry.attributes.position.count / 4, a = new Float32Array(q * 16), R = rng(4242);
+      for (let i = 0; i < q; i++) {
+        const r = R(), late = r > 0.90, on = late ? 0.40 + R() * 0.06 : 0.94 + R() * 0.20, off = late ? on + 0.05 + R() * 0.06 : 1.20 + Math.pow(R(), 0.7) * 0.30;
+        const lit = r < 0.33 || late, w = [on, lit ? off - on : 0, R(), 0.35 + R() * 0.85];
+        for (let v = 0; v < 4; v++) a.set(w, i * 16 + v * 4);
+      }
+      mesh.geometry.setAttribute('aWin', new THREE.Float32BufferAttribute(a, 4));
+    }
     g.add(mesh);
   }
   // faint skyline across the open sea
@@ -265,7 +276,7 @@ export function buildBuildings(M) {
     const dd = D + (i > 8 ? 0 : 250), f = new Frame(0, 0, 0), k = dd / F;
     f.box(S, (l - 540) * k, (r - 540) * k, -4, 60 + (730 - t) * k, -dd - 100, -dd, C(i % 2 ? '#c4967a' : '#c89c80'));
   });
-  g.add(new THREE.Mesh(S.geometry(), M.haze));
+  const far = new THREE.Mesh(S.geometry(), M.haze); far.layers.enable(REFLECT); g.add(far);
   return { group: g, solved };
 }
 
