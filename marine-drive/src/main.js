@@ -81,9 +81,9 @@ const M = {
   rubber: std({ color: '#141415', roughness: 0.85 }),
   tail: std({ color: '#c01010', emissive: '#ff1a10', emissiveIntensity: 0.8, roughness: 0.3 }),
   head: std({ color: '#ffffff', emissive: '#fff1d6', emissiveIntensity: 0.7, roughness: 0.2 }),
-  steel: std({ color: '#4a4c4e', metalness: 0.75, roughness: 0.42 }),
+  steel: std({ color: '#55585a', metalness: 0.75, roughness: 0.42 }),
   lamp: std({ color: '#fff7e8', emissive: '#fff0d2', emissiveIntensity: 0.55, roughness: 0.35 }),
-  bark: std({ color: '#5b4330', roughness: 1 }), palmBark: std({ color: '#8b7257', roughness: 1 }),
+  bark: std({ color: '#6b503a', roughness: 1 }), palmBark: std({ color: '#a0866a', roughness: 1 }),
   leaf: std({ roughness: 0.85, envMapIntensity: 0.55, side: THREE.DoubleSide }),
   cloth: std({ roughness: 0.92 }),
   wood: std({ color: '#5c3a26', roughness: 0.8 }), cabin: std({ color: '#d8c6a0', roughness: 0.8 }),
@@ -149,7 +149,26 @@ ribbon(K('path'), K('path', 16), 0.1, 0.1, -60, E - 60, M.grass);
 // ---------- contents ----------
 const { group, solved } = buildBuildings(M); scene.add(group);
 const tet = P.tetrapods(M), veg = P.vegetation(M), lights = P.streetlights(M), crowd = P.people(M), traffic = P.planTraffic();
-scene.add(tet, veg, lights, crowd, P.vehicles(M, traffic), P.boats(M));
+const cars = P.vehicles(M, traffic);
+scene.add(tet, veg, lights, crowd, cars, P.boats(M));
+
+// Audit: every repeated object must be instanced, and no two copies may share a size, colour and direction
+function audit(group) {
+  let meshes = 0, plain = 0, copies = 0;
+  const seen = new Map();
+  group.traverse((o) => {
+    if (!o.isMesh) return;
+    meshes++;
+    if (!o.isInstancedMesh) { plain++; return; }
+    if (!o.instanceColor) return;                     // tyres, glass and lamps follow the coloured body
+    const m = o.instanceMatrix.array, c = o.instanceColor.array;
+    for (let i = 0; i < o.count; i++) {
+      const k = [o.id, ...[0, 1, 2, 4, 5, 6, 8, 9, 10].map((j) => m[i * 16 + j].toFixed(3)), ...[0, 1, 2].map((j) => c[i * 3 + j].toFixed(3))].join();
+      if (seen.has(k)) copies++; seen.set(k, 1);
+    }
+  });
+  return { drawCalls: meshes, notInstanced: plain, checked: seen.size + copies, identical: copies };
+}
 
 // ---------- fixed 9:16 frame ----------
 function draw(w, h, dpr) {
@@ -175,6 +194,7 @@ op.oninput = () => { img.style.opacity = op.value; };
 
 window.__scene = {
   buildings: measure(solved), FRAME,
+  instancing: { vehicles: audit(cars), people: audit(crowd), trees: audit(veg), tetrapods: audit(tet), streetlights: audit(lights) },
   traffic: traffic.map(({ type, side, lane, q, len, gap, p, t }) => ({ type, side, lane, q, len, gap, z: p.z, hx: t.x, hz: t.z })),
   crowd: crowd.userData, tetrapods: tet.userData.count, palms: veg.userData.palms, lights: lights.userData.count,
   wall: Array.from({ length: 9001 }, (_, i) => { const p = at(-20 + ((S_MAX + 20) * i) / 9000).p; return project(p.x, 1, p.z); }),

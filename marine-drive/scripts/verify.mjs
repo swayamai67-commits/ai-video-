@@ -39,5 +39,6 @@ ok('drive on the left', near.every((v) => (v.side === 'L' ? v.hz < 0 : v.hz > 0)
 const n = {}; S.traffic.forEach((v) => { n[v.type] = (n[v.type] || 0) + 1; });
 ok('vehicle types', Object.keys(n).sort().join() === 'bike,bus,car,taxi', JSON.stringify(n));
 ok('crowd in groups of 1-3', S.crowd.groups.every((g) => g >= 1 && g <= 3), `${S.crowd.count} people in ${S.crowd.groups.length} groups`);
+for (const [k, a] of Object.entries(S.instancing)) ok(k + ' instanced, no identical copies', !a.notInstanced && !a.identical, `${a.checked} instances checked in ${a.drawCalls} draw calls`);
 console.log('tetrapods', S.tetrapods, 'palms', S.palms, 'streetlights', S.lights);
 process.exit(bad ? 1 : 0);
