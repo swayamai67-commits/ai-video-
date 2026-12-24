@@ -3,7 +3,7 @@ import subprocess, sys
 import numpy as np
 from pathlib import Path
 root = Path(__file__).resolve().parent.parent
-mp4 = str(root / 'out/marine-drive-loop.mp4')
+mp4 = sys.argv[2] if len(sys.argv) > 2 else str(root / 'out/marine-drive-loop.mp4')
 info = subprocess.run(['ffprobe', '-v', 'error', '-count_frames', '-select_streams', 'v', '-show_entries',
     'stream=codec_name,width,height,r_frame_rate,pix_fmt,nb_read_frames,duration', '-of', 'default=nw=1', mp4], capture_output=True, text=True, check=True).stdout
 print(info.strip())
