@@ -1,2 +1,4 @@
 depth_anything_v2_vits.onnx
 *.part
+node_modules/
+__pycache__/
